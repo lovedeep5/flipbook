@@ -41,7 +41,7 @@ export default function DashboardPage() {
 
     if (!file || !file.size) return setError("Select a PDF file");
     if (file.type !== "application/pdf") return setError("Must be a PDF file");
-    if (file.size > 50 * 1024 * 1024) return setError("File too large (max 50MB)");
+    if (file.size > 100 * 1024 * 1024) return setError("File too large (max 100MB)");
 
     const supabase = createClient();
     const path = `${user?.id}/${Date.now()}-${file.name}`;
