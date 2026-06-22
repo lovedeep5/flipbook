@@ -17,6 +17,7 @@ export default function DashboardPage() {
   const [newFolder, setNewFolder] = useState("");
   const [editTitle, setEditTitle] = useState<{ id: string; val: string } | null>(null);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   const handleUpload = useCallback(async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+    if (uploading) return;
 
     const fd = new FormData(e.currentTarget);
     const file = fd.get("file") as File | null;
@@ -43,11 +45,16 @@ export default function DashboardPage() {
     if (file.type !== "application/pdf") return setError("Must be a PDF file");
     if (file.size > 100 * 1024 * 1024) return setError("File too large (max 100MB)");
 
+    setUploading(true);
     const supabase = createClient();
     const path = `${user?.id}/${Date.now()}-${file.name}`;
 
     const { error: uploadError } = await supabase.storage.from("pdfs").upload(path, file);
     if (uploadError) {
+      setUploading(false);
+      if (uploadError.message?.includes("exceeded the maximum allowed size")) {
+        return setError("File exceeds Supabase limit — increase file_size_limit in Storage bucket settings to 100MB");
+      }
       if (uploadError.message?.includes("bucket")) {
         return setError("Storage bucket not found — run db-setup.sql in Supabase SQL editor");
       }
@@ -55,6 +62,7 @@ export default function DashboardPage() {
     }
 
     const res = await savePdfRecord(title, path, folderId || null);
+    setUploading(false);
     if (res.ok) {
       const data = await getDashboardData();
       if (!("error" in data)) setPdfs(data.pdfs);
@@ -63,7 +71,7 @@ export default function DashboardPage() {
     } else {
       setError(res.error || "Save failed");
     }
-  }, [user]);
+  }, [user, uploading]);
 
   const handleDelete = useCallback(async (id: string, path: string) => {
     if (!confirm("Delete this PDF?")) return;
@@ -153,8 +161,11 @@ export default function DashboardPage() {
               className="text-xs text-white/60 file:bg-blue-600 file:text-white file:border-0 file:rounded file:px-3 file:py-1.5 file:text-xs file:cursor-pointer"
             />
           </div>
-          <button type="submit" className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded text-xs tracking-wider uppercase transition-colors">
-            Upload
+          <button type="submit" disabled={uploading}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed rounded text-xs tracking-wider uppercase transition-all flex items-center gap-2"
+          >
+            {uploading && <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+            {uploading ? "Uploading..." : "Upload"}
           </button>
         </form>
 
