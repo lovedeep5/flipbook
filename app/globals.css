@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #0a0a0f;
+  color: #fff;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Jarvis grid background */
+.jarvis-bg {
+  background:
+    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Scan line */
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(59, 130, 246, 0.6),
+    rgba(147, 51, 234, 0.6),
+    transparent
+  );
+  filter: blur(1px);
+  animation: scan-down 3s ease-in-out infinite;
+}
+
+@keyframes scan-down {
+  0%, 100% { top: 0%; }
+  50% { top: 100%; }
+}
+
+/* Corner brackets */
+.corner-bracket {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.corner-bracket.tl { top: 40px; left: 40px; border-left: 2px solid; border-top: 2px solid; }
+.corner-bracket.tr { top: 40px; right: 40px; border-right: 2px solid; border-top: 2px solid; }
+.corner-bracket.bl { bottom: 40px; left: 40px; border-left: 2px solid; border-bottom: 2px solid; }
+.corner-bracket.br { bottom: 40px; right: 40px; border-right: 2px solid; border-bottom: 2px solid; }
+
+/* Glow ring */
+.glow-ring {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  position: absolute;
+  animation: pulse-ring 3s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.2; }
+}
+
+/* Scrollbar hide */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* React-pdf canvas override */
+.react-pdf__Page canvas {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Book shadow */
+.book-shadow {
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(59, 130, 246, 0.05);
+}
